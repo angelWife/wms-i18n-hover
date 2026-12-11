@@ -1,7 +1,7 @@
 'use strict'
 
 const vscode = require('vscode')
-const { findI18nCallAtOffset, parseLanguageFile } = require('./i18n')
+const { findI18nCallAtOffset, findI18nDirectiveAtOffset, parseLanguageFile } = require('./i18n')
 
 const cache = new Map()
 
@@ -38,21 +38,23 @@ function activate(context) {
 
 async function createHover(document, position) {
     const line = document.lineAt(position.line)
-    const call = findI18nCallAtOffset(line.text, position.character)
-    if (!call) return null
+    const supportsDirectives = document.languageId === 'vue' || document.languageId === 'html'
+    const match = findI18nCallAtOffset(line.text, position.character)
+        || (supportsDirectives && findI18nDirectiveAtOffset(line.text, position.character))
+    if (!match) return null
 
     const workspaceFolder = vscode.workspace.getWorkspaceFolder(document.uri)
     if (!workspaceFolder) return null
 
     const configuration = vscode.workspace.getConfiguration('wukongI18nHover', document.uri)
     const languageFiles = configuration.get('languageFiles', [])
-    const results = await Promise.all(languageFiles.map(file => findTranslation(workspaceFolder, file, call.key)))
-    const markdown = buildHoverMarkdown(call.key, results, languageFiles)
+    const results = await Promise.all(languageFiles.map(file => findTranslation(workspaceFolder, file, match.key)))
+    const markdown = buildHoverMarkdown(match.key, results, languageFiles)
     const range = new vscode.Range(
         position.line,
-        call.start,
+        match.start,
         position.line,
-        call.end
+        match.end
     )
 
     return new vscode.Hover(markdown, range)

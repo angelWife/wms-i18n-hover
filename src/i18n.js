@@ -1,7 +1,7 @@
 'use strict'
 
 function findI18nCallAtOffset(text, offset) {
-    const callPattern = /\$\s*\.\s*i18n\s*\.\s*(prop_origin|prop)\s*\(\s*(['"`])([^'"`\r\n]*)\2\s*\)/g
+    const callPattern = /\$\s*\.\s*i18n\s*\.\s*(prop_origin|prop)\s*\(\s*(['"`])([^'"`\r\n]*)\2\s*[,)]/g
     let match
 
     while ((match = callPattern.exec(text)) !== null) {
@@ -21,6 +21,21 @@ function findI18nCallAtOffset(text, offset) {
                 end
             }
         }
+    }
+
+    return null
+}
+
+function findI18nDirectiveAtOffset(text, offset) {
+    const attributePattern = /(?<directivePrefix>(?:^|\s)v-i18n\s*=\s*(["'])\s*(?!\2)(["']))(?<directiveKey>[^"'\r\n]+)\3\s*\2(?=\s|\/?>|$)|(?<textPrefix>(?:^|\s)data-i18n-text\s*=\s*(["']))(?<textKey>[^"'\r\n]+)\6(?=\s|\/?>|$)/g
+
+    for (const match of text.matchAll(attributePattern)) {
+        const { directivePrefix, directiveKey, textPrefix, textKey } = match.groups
+        const key = directiveKey ?? textKey
+        const start = match.index + (directivePrefix ?? textPrefix).length
+        const end = start + key.length
+
+        if (offset >= start && offset < end) return { key, start, end }
     }
 
     return null
@@ -52,5 +67,6 @@ function parseLanguageFile(content) {
 
 module.exports = {
     findI18nCallAtOffset,
+    findI18nDirectiveAtOffset,
     parseLanguageFile
 }

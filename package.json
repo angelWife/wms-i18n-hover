@@ -2,7 +2,7 @@
   "name": "wukong-i18n-hover",
   "displayName": "Wukong i18n Hover",
   "description": "Hover over $.i18n.prop keys to preview translations from workspace language files.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "17715147229",
   "license": "MIT",
   "icon": "images/icon.png",

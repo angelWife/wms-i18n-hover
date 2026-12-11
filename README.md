@@ -5,6 +5,8 @@
 ## 功能
 
 - 支持 JavaScript、TypeScript、Vue 和 HTML。
+- 支持 Vue 和 HTML 模板中以字符串字面量传入 key 的 `v-i18n` 指令，例如 `<span v-i18n="'msg.codeCheckMsg1'"></span>`。
+- 支持项目中的 `v-data-i18n data-i18n-text="verificationCode"` 写法，悬停在 `verificationCode` 上即可查看译文。
 - 支持单引号、双引号和不含插值的反引号静态 key。
 - 默认读取 `src/language/message_zh_CN.txt`。
 - 可同时配置多个语言包，悬停时并列展示。
@@ -52,7 +54,7 @@ const html = $.i18n.prop_origin('markUploadSubmitSuccess')
 ```bash
 npm install
 npm run package
-code --install-extension wukong-i18n-hover-0.1.1.vsix
+code --install-extension wukong-i18n-hover-0.1.2.vsix
 ```
 
 也可以在 VS Code 扩展视图右上角选择 **Install from VSIX...**。
